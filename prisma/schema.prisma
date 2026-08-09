@@ -446,6 +446,7 @@ model User {
   name                     String?
   passwordHash             String?
   role                     UserRole                  @default(USER)
+  passwordResetTokens      PasswordResetToken[]
   attempts                 Attempt[]
   importJobs               ImportJob[]
   createdMonitors          SourceMonitor[]           @relation("MonitorCreator")
@@ -453,6 +454,19 @@ model User {
   createdCatalogSources    CatalogSource[]           @relation("CatalogSourceCreator")
   resolvedCatalogConflicts CatalogConflict[]         @relation("CatalogConflictReviewer")
   createdAt                DateTime                  @default(now())
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model CatalogSource {

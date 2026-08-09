@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { enforceRateLimit } from "../../../lib/rate-limit";
 
 const startAttemptSchema = z
   .object({
@@ -32,6 +33,15 @@ export async function POST(request: Request) {
     const session = await auth();
     if (!session?.user.id) {
       return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+    }
+
+    // rate limit por usuário autenticado: 5 tentativas por 300 segundos
+    const limited = await enforceRateLimit(`attempt:start:${session.user.id}`, 5, 300);
+    if (!limited.allowed) {
+      return NextResponse.json(
+        { error: "Muitas tentativas. Tente novamente mais tarde." },
+        { status: 429, headers: { "retry-after": String(limited.retryAfterSeconds) } },
+      );
     }
     let requestBody: unknown;
 

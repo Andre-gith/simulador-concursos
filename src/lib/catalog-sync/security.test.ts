@@ -6,6 +6,7 @@ import { isCatalogCronAuthorized } from "./cron-auth";
 describe("segurança da sincronização do catálogo", () => {
   it("usa segredo próprio e comparação timing-safe", () => {
     expect(isCatalogCronAuthorized("Bearer correto", "correto")).toBe(true);
+    expect(isCatalogCronAuthorized("correto", "correto")).toBe(false);
     expect(isCatalogCronAuthorized("Bearer errado", "correto")).toBe(false);
     expect(isCatalogCronAuthorized(null, "")).toBe(false);
   });

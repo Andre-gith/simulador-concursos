@@ -9,7 +9,7 @@ import { enforceRateLimit } from "./lib/rate-limit";
 export async function authorizeCredentials(credentials: unknown) {
   const parsed = z
     .object({
-      email: z.string().email().transform((value) => value.toLowerCase()),
+      email: z.string().trim().email().transform((value) => value.toLowerCase()),
       password: z.string().min(8),
     })
     .safeParse(credentials);

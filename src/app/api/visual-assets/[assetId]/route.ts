@@ -1,4 +1,5 @@
-import { relative } from "node:path";
+import { relative, resolve, sep } from "node:path";
+import { realpath } from "node:fs/promises";
 import { PublicationStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 
@@ -34,8 +35,22 @@ export async function GET(
     console.error("Caminho de recurso visual rejeitado.", { assetId });
     return new NextResponse("Recurso não encontrado.", { status: 404 });
   }
+
+  const importsRoot = resolve(process.cwd(), "data", "imports");
+  const safeAbsolutePath = await realpath(resolved.absolutePath).catch(() => "");
+  if (
+    !safeAbsolutePath ||
+    (safeAbsolutePath !== importsRoot && !safeAbsolutePath.startsWith(`${importsRoot}${sep}`))
+  ) {
+    console.error("Caminho de recurso visual rejeitado após realpath.", {
+      assetId,
+      resolvedPath: resolved.absolutePath,
+    });
+    return new NextResponse("Recurso não encontrado.", { status: 404 });
+  }
+
   try {
-    const body = await privateStorage().get(relative(process.cwd(), resolved.absolutePath).replaceAll("\\", "/"));
+    const body = await privateStorage().get(relative(process.cwd(), safeAbsolutePath).replaceAll("\\", "/"));
     return new NextResponse(new Uint8Array(body), {
       headers: {
         "Content-Type": resolved.mimeType,

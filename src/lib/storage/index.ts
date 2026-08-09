@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { mkdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, stat, unlink, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
@@ -26,21 +26,48 @@ export function safeStorageKey(input: string) {
 
 export class LocalPrivateStorageProvider implements PrivateStorageProvider {
   constructor(private root = resolve(process.cwd())) {}
-  private path(key: string) {
+  private async path(key: string) {
     const target = resolve(this.root, safeStorageKey(key));
     if (target !== this.root && !target.startsWith(`${this.root}${sep}`)) throw new Error("Caminho fora do armazenamento privado.");
+    const realRoot = await realpath(this.root).catch(() => this.root);
+    const realTarget = await realpath(target).catch(() => target);
+    if (realTarget !== realRoot && !realTarget.startsWith(`${realRoot}${sep}`)) {
+      throw new Error("Caminho fora do armazenamento privado.");
+    }
     return target;
   }
   async put(key: string, data: Uint8Array, metadata?: { contentType?: string; sha256?: string }) {
-    const target = this.path(key); await mkdir(dirname(target), { recursive: true }); await writeFile(target, data);
-    const info = await stat(target); return { size: info.size, contentType: metadata?.contentType, sha256: metadata?.sha256 ?? createHash("sha256").update(data).digest("hex"), modifiedAt: info.mtime };
+    const target = await this.path(key);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, data);
+    const info = await stat(target);
+    return {
+      size: info.size,
+      contentType: metadata?.contentType,
+      sha256: metadata?.sha256 ?? createHash("sha256").update(data).digest("hex"),
+      modifiedAt: info.mtime,
+    };
   }
-  get(key: string) { return readFile(this.path(key)); }
-  async getStream(key: string) { await stat(this.path(key)); return createReadStream(this.path(key)); }
-  async exists(key: string) { return stat(this.path(key)).then(() => true, () => false); }
-  async delete(key: string, authorization?: { authorized: boolean }) { if (!authorization?.authorized) throw new Error("Exclusão não autorizada."); await unlink(this.path(key)); }
+  async get(key: string) { return readFile(await this.path(key)); }
+  async getStream(key: string) {
+    const target = await this.path(key);
+    await stat(target);
+    return createReadStream(target);
+  }
+  async exists(key: string) {
+    return (await this.path(key)) ? stat(await this.path(key)).then(() => true, () => false) : false;
+  }
+  async delete(key: string, authorization?: { authorized: boolean }) {
+    if (!authorization?.authorized) throw new Error("Exclusão não autorizada.");
+    await unlink(await this.path(key));
+  }
   async createSignedReadUrl() { return null; }
-  async metadata(key: string) { return stat(this.path(key)).then((info) => ({ size: info.size, modifiedAt: info.mtime }), () => null); }
+  async metadata(key: string) {
+    return stat(await this.path(key)).then(
+      (info) => ({ size: info.size, modifiedAt: info.mtime }),
+      () => null,
+    );
+  }
   async sha256(key: string) { return createHash("sha256").update(await this.get(key)).digest("hex"); }
 }
 

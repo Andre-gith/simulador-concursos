@@ -4,10 +4,17 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { safeCallbackUrl } from "@/lib/safe-redirect";
 
 export default function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState("");
+  // compute callbackUrl from the client location
+  const callbackUrl = safeCallbackUrl(
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("callbackUrl")
+      : undefined
+  );
 
   return (
     <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
@@ -32,9 +39,10 @@ export default function LoginForm() {
             email: data.get("email"),
             password: data.get("password"),
             redirect: false,
+            callbackUrl,
           });
           if (result?.error) return setError("E-mail ou senha inválidos.");
-          router.push("/");
+          router.push(callbackUrl);
           router.refresh();
         }}
       >
@@ -67,6 +75,11 @@ export default function LoginForm() {
         Não tem conta?{" "}
         <Link href="/registro" className="font-bold text-emerald-800">
           Cadastre-se
+        </Link>
+      </p>
+      <p className="mt-3 text-center text-sm">
+        <Link href="/forgot-password" className="font-semibold text-emerald-800">
+          Esqueceu a senha?
         </Link>
       </p>
     </section>

@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   transaction: vi.fn(),
   createSimulatedExam: vi.fn(),
   createAttempt: vi.fn(),
+  enforceRateLimit: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -16,6 +17,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
+vi.mock("../../../lib/rate-limit", () => ({ enforceRateLimit: mocks.enforceRateLimit }));
 
 import { POST } from "./route";
 
@@ -73,6 +75,8 @@ beforeEach(() => {
         attempt: { create: mocks.createAttempt },
       }),
   );
+    // default: allow rate limiting for tests
+    mocks.enforceRateLimit.mockResolvedValue({ allowed: true, remaining: 999, retryAfterSeconds: 0 });
 });
 
 describe("POST /api/attempts", () => {
@@ -176,5 +180,14 @@ describe("POST /api/attempts", () => {
     expect(JSON.stringify(query)).not.toMatch(
       /ceAnswer|isCorrect|alternatives|gabarito/i,
     );
+  });
+
+  it("retorna 429 quando rate-limit bloqueia e inclui Retry-After", async () => {
+    mocks.enforceRateLimit.mockResolvedValueOnce({ allowed: false, remaining: 0, retryAfterSeconds: 123 });
+
+    const response = await POST(request());
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe("123");
   });
 });
