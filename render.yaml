@@ -10,6 +10,7 @@ services:
     autoDeploy: false
     dockerfilePath: ./Dockerfile.web
     dockerContext: .
+    preDeployCommand: npx prisma migrate deploy
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
