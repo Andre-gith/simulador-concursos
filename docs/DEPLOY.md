@@ -2,7 +2,7 @@
 
 ## Requisitos
 
-- Node.js 20 ou superior, domínio HTTPS e PostgreSQL compatível;
+- Node.js 22 ou superior, domínio HTTPS e PostgreSQL compatível;
 - object storage privado S3-compatible;
 - Redis para rate limiting distribuído;
 - worker/fila real para operações longas;

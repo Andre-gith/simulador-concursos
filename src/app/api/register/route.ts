@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
+import { trialEnd } from "../../../lib/billing";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -36,12 +37,15 @@ export async function POST(request: Request) {
   }
 
   try {
+    const trialStartedAt = new Date();
     await prisma.user.create({
       data: {
         name: parsed.data.name,
         email: parsed.data.email,
         passwordHash: await hashPassword(parsed.data.password),
         role: "USER",
+        trialStartedAt,
+        trialEndsAt: trialEnd(trialStartedAt),
       },
     });
   } catch (error) {

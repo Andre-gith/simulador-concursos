@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import type { DocumentImpactType, DocumentType, MonitorFrequency, Prisma, PrismaClient } from "@prisma/client";
+import type { DocumentChangeType, DocumentImpactType, DocumentType, MonitorFrequency, Prisma, PrismaClient } from "@/generated/prisma/client";
 import { sourceAdapters } from "../official-import/adapters";
 import { downloadOfficialPdf, safeImportPath } from "../official-import/download";
 import { approvedOfficialHosts, DOWNLOAD_LIMITS, parseSecureUrl, validatePublicDns } from "../official-import/url-security";
@@ -67,7 +67,9 @@ export class OfficialPageDiscoveryProvider implements MonitorDiscoveryProvider {
       const temporary = safeImportPath(storageRoot, "monitor-temp", monitor.id, `${index}.pdf`);
       await mkdir(resolve(temporary, ".."), { recursive: true });
       await downloadOfficialPdf({ url: document.url, destination: temporary, approvedHosts: approvedOfficialHosts() });
-      output.push({ url: document.url, title: document.title, documentType: document.documentType, content: await readFile(temporary), metadata: { confidence: document.confidence } });
+      output.push({ url: document.url, title: document.title, documentType: document.documentType, content: await readFile(temporary), metadata: {
+        confidence: document.confidence, classificationSignals: document.classificationSignals,
+      } });
     }
     return output;
   }
@@ -260,7 +262,7 @@ export async function discoverWithRetry(provider: MonitorDiscoveryProvider, moni
   throw lastError;
 }
 
-async function createChange(prisma: PrismaClient, runId: string, documentId: string | null, previousId: string | null, changeType: any, impactType: DocumentImpactType, metadata: Record<string, unknown>) {
+async function createChange(prisma: PrismaClient, runId: string, documentId: string | null, previousId: string | null, changeType: DocumentChangeType, impactType: DocumentImpactType, metadata: Record<string, unknown>) {
   const change = await prisma.documentChange.create({ data: {
     monitorRunId: runId, sourceDocumentId: documentId, previousDocumentId: previousId,
     changeType, impactType, status: impactType === "NO_EDITORIAL_IMPACT" ? "RESOLVED" : "WAITING_REVIEW",

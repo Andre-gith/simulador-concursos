@@ -1,10 +1,7 @@
-import {
-  PrismaClient,
-  QuestionType,
-  ScoringType,
-} from "@prisma/client";
+import { QuestionType, ScoringType } from "../src/generated/prisma/client";
+import { createPrismaClient } from "../src/lib/prisma";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 type AlternativeSeed = {
   letter: string;

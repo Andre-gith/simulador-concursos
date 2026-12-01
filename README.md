@@ -47,7 +47,7 @@ O **Nota de Banca** é uma plataforma completa para criação de simulados de co
 
 # 🚀 Tecnologias
 
-* **Next.js 15 (App Router)**
+* **Next.js 16 (App Router)**
 * **React 19**
 * **TypeScript**
 * **PostgreSQL**
@@ -62,7 +62,7 @@ O **Nota de Banca** é uma plataforma completa para criação de simulados de co
 
 ## Pré-requisitos
 
-* Node.js 20 ou superior
+* Node.js 22 ou superior
 * PostgreSQL
 * Banco de dados com permissões para criação do schema
 

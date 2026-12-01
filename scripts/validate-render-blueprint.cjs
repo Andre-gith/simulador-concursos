@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require("node:fs");
 const yaml = require("js-yaml");
 const Ajv2020 = require("ajv/dist/2020");

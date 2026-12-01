@@ -1,3 +1,4 @@
+import { createPrismaClient } from "../src/lib/prisma";
 import { access } from "node:fs/promises";
 
 import {
@@ -5,7 +6,7 @@ import {
   Prisma,
   PrismaClient,
   PublicationStatus,
-} from "@prisma/client";
+} from "../src/generated/prisma/client";
 
 import {
   validateContestForPublication,
@@ -13,7 +14,7 @@ import {
 } from "../src/lib/publication";
 import { resolveImportVisualAsset } from "../src/lib/visualAssets";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const reason =
   "Publicação temporária autorizada pelo administrador sem revisão visual individual.";
 const confirmation = "--confirm=PUBLICAR-BB-COM-OVERRIDE-VISUAL";

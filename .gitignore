@@ -8,6 +8,7 @@
 /out/
 /build
 /dist/
+/src/generated/prisma/
 
 # Testes
 /coverage

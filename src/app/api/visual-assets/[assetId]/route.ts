@@ -1,6 +1,6 @@
 import { relative, resolve, sep } from "node:path";
 import { realpath } from "node:fs/promises";
-import { PublicationStatus } from "@prisma/client";
+import { PublicationStatus } from "@/generated/prisma/client";
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";

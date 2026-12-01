@@ -1,3 +1,4 @@
+import { createPrismaClient } from "../src/lib/prisma";
 import { readFile } from "node:fs/promises";
 
 import {
@@ -5,7 +6,7 @@ import {
   Prisma,
   PrismaClient,
   PublicationStatus,
-} from "@prisma/client";
+} from "../src/generated/prisma/client";
 
 import { PdfParseTextExtractor } from "../src/lib/import/pdf-extractor";
 import { validateQuestionForPublication } from "../src/lib/publication";
@@ -50,7 +51,7 @@ async function main() {
   for (const [contestId, path] of Object.entries(pdfByContest)) {
     texts.set(contestId, normalize((await extractor.extract(await readFile(path))).text));
   }
-  const prisma = new PrismaClient();
+  const prisma = createPrismaClient();
   try {
     const result = await prisma.$transaction(async (transaction) => {
       let updated = 0;

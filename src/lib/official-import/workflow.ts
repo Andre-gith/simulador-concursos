@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
-import type { ArtifactType, DocumentType, ImportJobStage, PrismaClient } from "@prisma/client";
-import { Prisma } from "@prisma/client";
+import type { ArtifactType, DocumentType, ImportJobStage, PrismaClient } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { PdfParseTextExtractor } from "../import/pdf-extractor";
 import { examImportSchema, formatImportValidationErrors, summarizeExamImport } from "../examImportSchema";
 import { sourceAdapters } from "./adapters";
@@ -19,6 +19,10 @@ function digest(value: string | Buffer) {
 function cleanFilename(value: string, fallback: string) {
   const cleaned = basename(value).normalize("NFKD").replace(/[^\w.-]+/g, "-").replace(/^\.+/, "").slice(0, 100);
   return cleaned && cleaned.toLowerCase().endsWith(".pdf") ? cleaned : `${fallback}.pdf`;
+}
+
+function sourceMetadata(value: Prisma.JsonValue | null): Prisma.JsonObject {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Prisma.JsonObject : {};
 }
 
 async function audit(prisma: PrismaClient, importJobId: string, adminUserId: string, action: string, details?: Prisma.InputJsonValue) {
@@ -79,7 +83,9 @@ export async function discoverOfficialImport(prisma: PrismaClient, jobId: string
     await prisma.$transaction([
       ...analysis.documents.map((document) => prisma.sourceDocument.create({ data: {
         importJobId: job.id, sourceUrl: document.url, documentType: document.documentType,
-        originalFilename: document.title, metadata: { confidence: document.confidence },
+        originalFilename: document.title, metadata: {
+          confidence: document.confidence, classificationSignals: document.classificationSignals,
+        },
       } })),
       prisma.importJob.update({ where: { id: job.id }, data: {
         board: job.board ?? analysis.detectedBoard, stage: "WAITING_DOCUMENT_SELECTION",
@@ -176,10 +182,15 @@ export async function classifyDocuments(
   });
   const warnings = documentWarnings(merged);
   await prisma.$transaction([
-    ...updates.map((item) => prisma.sourceDocument.update({ where: { id: item.id }, data: {
-      documentType: item.documentType, status: item.selected ? "SELECTED" : "DISCOVERED",
-      metadata: { confirmedByAdmin: true },
-    } })),
+    ...updates.map((item) => {
+      const document = docs.find((doc) => doc.id === item.id);
+      return prisma.sourceDocument.update({ where: { id: item.id }, data: {
+        documentType: item.documentType, status: item.selected ? "SELECTED" : "DISCOVERED",
+        metadata: {
+          ...sourceMetadata(document?.metadata ?? null), confirmedByAdmin: true, confirmedDocumentType: item.documentType,
+        },
+      } });
+    }),
     prisma.importJob.update({ where: { id: jobId }, data: { stage: "DOWNLOADING", warnings } }),
     prisma.importAuditEvent.create({ data: { importJobId: jobId, adminUserId, action: "DOCUMENT_CLASSIFICATION_CONFIRMED", details: { warnings } } }),
   ]);

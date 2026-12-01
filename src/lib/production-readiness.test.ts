@@ -7,6 +7,16 @@ import { LocalPrivateStorageProvider, safeStorageKey } from "./storage";
 import { MemoryRateLimitProvider } from "./rate-limit";
 import { log } from "./logger";
 
+describe("email and billing production config", () => {
+  it("requires email and billing setup for full production", () => {
+    const issues = validateProductionConfig({ NODE_ENV: "production", DEPLOYMENT_MODE: "full" });
+    expect(issues.some((issue) => issue.key === "RESEND_API_KEY" && issue.severity === "error")).toBe(true);
+    expect(issues.some((issue) => issue.key === "EMAIL_FROM" && issue.severity === "error")).toBe(true);
+    expect(issues.some((issue) => issue.key === "MERCADOPAGO_ACCESS_TOKEN" && issue.severity === "error")).toBe(true);
+    expect(issues.some((issue) => issue.key === "BILLING_ANNUAL_PRICE_CENTS" && issue.severity === "error")).toBe(true);
+  });
+});
+
 describe("prontidão de produção", () => {
   it("rejeita segredos e providers críticos ausentes em produção sem imprimir valores", () => {
     const secret = "segredo-que-nao-pode-vazar";

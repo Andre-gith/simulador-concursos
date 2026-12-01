@@ -29,7 +29,7 @@ async function getValidatedSession(request: NextRequest) {
   };
 }
 
-export default async function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const session = await getValidatedSession(request);
 

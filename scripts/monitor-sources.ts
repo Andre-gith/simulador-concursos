@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { createPrismaClient } from "../src/lib/prisma";
+import { PrismaClient } from "../src/generated/prisma/client";
 import { executeDueMonitors, executeMonitor, FixtureDiscoveryProvider } from "../src/lib/monitoring/service";
 
 async function main() {
@@ -8,7 +9,7 @@ async function main() {
   const monitorId = args.find((value) => value.startsWith("--monitor-id="))?.split("=")[1];
   const fixture = args.find((value) => value.startsWith("--fixture="))?.slice("--fixture=".length);
   if (!due && !monitorId && !fixture) throw new Error("Use --due, --monitor-id=<id> ou --fixture=<diretório>.");
-  const prisma = new PrismaClient();
+  const prisma = createPrismaClient();
   try {
     const provider = fixture ? new FixtureDiscoveryProvider(fixture) : undefined;
     if (due) {

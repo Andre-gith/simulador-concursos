@@ -28,9 +28,9 @@ O banco local recebeu quatro SQLs aditivos manualmente. Antes de adotar o baseli
 
 `migrate resolve` não aplica SQL: apenas registra que um banco comprovadamente equivalente já contém o baseline. Não execute essa etapa automaticamente nem em banco divergente.
 
-## Conexões
+## Conexoes
 
-`DATABASE_URL` pode apontar para pool do runtime. `DIRECT_URL` deve ser reservada ao processo operacional de migration quando o provedor exigir conexão direta; passe-a como `DATABASE_URL` nesse processo ou adote configuração específica após escolher o provedor.
+`DATABASE_URL` pode apontar para o pool do runtime. `prisma.config.ts` usa `DIRECT_URL` quando ela estiver definida e, caso contrario, usa `DATABASE_URL`. Assim, configure `DIRECT_URL` como conexao direta do PostgreSQL para migrations em provedores com pooler. Rode `npx prisma migrate deploy` e `npx prisma migrate status` no processo operacional documentado; somente o Worker configurado no blueprint Render executa migration no pre-deploy.
 
 ## Rollback operacional
 

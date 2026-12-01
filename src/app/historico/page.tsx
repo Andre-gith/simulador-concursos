@@ -41,6 +41,7 @@ export default async function HistoryPage({
     ? Number(filters.periodo)
     : null;
   const since = periodDays
+    // eslint-disable-next-line react-hooks/purity -- server-side history filter
     ? new Date(Date.now() - periodDays * 86_400_000)
     : undefined;
 

@@ -1,4 +1,4 @@
-import type { CatalogTrustLevel } from "@prisma/client";
+import type { CatalogTrustLevel } from "@/generated/prisma/client";
 
 export type CatalogRecord = {
   externalId: string;

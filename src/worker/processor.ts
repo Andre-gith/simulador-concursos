@@ -1,5 +1,5 @@
 import { UnrecoverableError, type Job } from "bullmq";
-import { Prisma, type PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { syncCatalogSource } from "../lib/catalog-sync/service";
 import { QueueJobExecutor } from "../lib/job-executor";
 import { parseJobEnvelope } from "../lib/jobs/contracts";

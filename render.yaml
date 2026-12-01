@@ -10,7 +10,6 @@ services:
     autoDeploy: false
     dockerfilePath: ./Dockerfile.web
     dockerContext: .
-    preDeployCommand: npx prisma migrate deploy
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -48,6 +47,18 @@ services:
         sync: false
       - key: NEXT_PUBLIC_APP_URL
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: MERCADOPAGO_ACCESS_TOKEN
+        sync: false
+      - key: MERCADOPAGO_WEBHOOK_SECRET
+        sync: false
+      - key: BILLING_MONTHLY_PRICE_CENTS
+        value: "2990"
+      - key: BILLING_ANNUAL_PRICE_CENTS
+        value: "23900"
       - key: MONITOR_CRON_SECRET
         sync: false
       - key: CATALOG_SYNC_SECRET

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ImportJobStage, ImportStatus } from "@prisma/client";
+import { ImportJobStage, ImportStatus } from "@/generated/prisma/client";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { requireAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";

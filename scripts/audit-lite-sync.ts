@@ -1,4 +1,6 @@
-import { PrismaClient, type UserRole } from "@prisma/client";
+import "dotenv/config";
+import { PrismaClient, type UserRole } from "../src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 type EnvironmentAudit = {
   users: Array<{ id: string; name: string | null; email: string; role: UserRole }>;
@@ -25,7 +27,7 @@ function required(name: "LOCAL_DATABASE_URL" | "RENDER_DATABASE_URL") {
 }
 
 function client(url: string) {
-  return new PrismaClient({ datasources: { db: { url } } });
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
 }
 
 function contestKey(contest: { banca: { name: string } | null; orgao: string; cargo: string; ano: number; edicao: string | null; especialidade: string | null }) {

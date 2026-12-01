@@ -3,7 +3,7 @@ import {
   Prisma,
   PrismaClient,
   PublicationStatus,
-} from "@prisma/client";
+} from "@/generated/prisma/client";
 
 import {
   formatImportValidationErrors,

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { CatalogProviderType, CatalogTrustLevel, MonitorFrequency } from "@prisma/client";
+import { CatalogProviderType, CatalogTrustLevel, MonitorFrequency } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/admin";
 import { syncCatalogSource } from "@/lib/catalog-sync/service";
 import { prisma } from "@/lib/prisma";

@@ -2,7 +2,7 @@ import {
   AnnulmentStatus,
   EducationLevel,
   PublicationStatus,
-} from "@prisma/client";
+} from "@/generated/prisma/client";
 import Link from "next/link";
 
 import { PdfImportForm } from "./PdfImportForm";
@@ -253,6 +253,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     }
     return true;
   });
+  // eslint-disable-next-line react-hooks/purity -- server-side reporting window
+  const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000);
   const [activeMonitors, pendingOfficialChanges, recentMonitorFailures] =
     await Promise.all([
       prisma.sourceMonitor.count({ where: { enabled: true } }),
@@ -260,7 +262,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       prisma.monitorRun.count({
         where: {
           status: "FAILED",
-          startedAt: { gte: new Date(Date.now() - 7 * 86_400_000) },
+          startedAt: { gte: sevenDaysAgo },
         },
       }),
     ]);

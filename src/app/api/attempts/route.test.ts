@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   createSimulatedExam: vi.fn(),
   createAttempt: vi.fn(),
   enforceRateLimit: vi.fn(),
+  billingAccess: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -17,6 +18,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 vi.mock("@/auth", () => ({ auth: mocks.auth }));
+vi.mock("@/lib/billing", () => ({ getBillingAccess: mocks.billingAccess }));
 vi.mock("../../../lib/rate-limit", () => ({ enforceRateLimit: mocks.enforceRateLimit }));
 
 import { POST } from "./route";
@@ -65,6 +67,7 @@ beforeEach(() => {
   mocks.auth.mockResolvedValue({
     user: { id: "session-user", role: "USER", email: "user@example.com" },
   });
+  mocks.billingAccess.mockResolvedValue({ allowed: true, reason: "TRIAL", trialEndsAt: new Date(Date.now() + 86400000), subscriptionStatus: null });
   mocks.findFirst.mockResolvedValue(publishedContest());
   mocks.createSimulatedExam.mockResolvedValue({ id: "exam" });
   mocks.createAttempt.mockResolvedValue({ id: "attempt" });
@@ -106,6 +109,14 @@ describe("POST /api/attempts", () => {
         }),
       }),
     );
+  });
+
+  it("blocks new attempts after trial when there is no active subscription", async () => {
+    mocks.billingAccess.mockResolvedValue({ allowed: false, reason: "SUBSCRIPTION_REQUIRED", trialEndsAt: new Date(0), subscriptionStatus: null });
+    const response = await POST(request());
+    expect(response.status).toBe(402);
+    expect((await response.json()).code).toBe("SUBSCRIPTION_REQUIRED");
+    expect(mocks.findFirst).not.toHaveBeenCalled();
   });
 
   it.each(["DRAFT", "IN_REVIEW"])(

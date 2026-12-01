@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DocumentType } from "@prisma/client";
+import { DocumentType } from "@/generated/prisma/client";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { requireAdmin } from "@/lib/admin";

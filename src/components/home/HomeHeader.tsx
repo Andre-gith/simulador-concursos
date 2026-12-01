@@ -31,6 +31,9 @@ export function HomeHeader({
           </Link>
           {isAuthenticated ? (
             <>
+              <Link href="/assinatura" className="text-slate-300 transition hover:text-white">
+                Planos
+              </Link>
               <Link
                 href="/historico"
                 className="text-slate-300 transition hover:text-white"

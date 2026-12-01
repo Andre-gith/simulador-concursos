@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@/generated/prisma/client";
 import type { JobExecutor } from "../job-executor";
 
 const scheduledAt = (date = new Date()) => new Date(Math.floor(date.getTime() / 60_000) * 60_000).toISOString();

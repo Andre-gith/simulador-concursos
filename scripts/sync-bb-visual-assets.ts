@@ -1,3 +1,4 @@
+import { createPrismaClient } from "../src/lib/prisma";
 import { readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
@@ -6,9 +7,9 @@ import {
   PrismaClient,
   PublicationStatus,
   VisualPlacement,
-} from "@prisma/client";
+} from "../src/generated/prisma/client";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const configs = [
   {
     contestId: "cms16omz00002vpvk847qx2re",

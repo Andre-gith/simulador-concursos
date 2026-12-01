@@ -10,7 +10,7 @@ import {
   extractDocuments, provideExamJson, selectDestination, validateExamArtifact,
 } from "@/lib/official-import/workflow";
 import { importJobForReview } from "@/lib/official-import/review-import";
-import { DocumentType, ImportDestinationType } from "@prisma/client";
+import { DocumentType, ImportDestinationType } from "@/generated/prisma/client";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { jobExecutor } from "@/lib/job-executor";
 import type { JobType } from "@/lib/jobs/contracts";

@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { Prisma, type CatalogTrustLevel, type PrismaClient } from "@prisma/client";
+import { Prisma, type CatalogTrustLevel, type PrismaClient } from "@/generated/prisma/client";
 import { catalogKey, classifyMatch, normalizedIdentity } from "./normalize";
 import { providerFor } from "./providers";
 import { AUTO_EDITABLE_FIELDS, type CatalogProvider, type CatalogRecord } from "./types";
@@ -53,6 +53,17 @@ function entryCreate(record: CatalogRecord, trustLevel: CatalogTrustLevel) {
     forecastStatus: record.forecastStatus,
     manuallyConfirmedFields: [],
   };
+}
+
+export async function confirmCatalogEntry(prisma: PrismaClient, entryId: string) {
+  const entry = await prisma.editorialCatalogEntry.findUnique({ where: { id: entryId } });
+  if (!entry) throw new Error("Entrada editorial não encontrada.");
+  if (entry.status !== "IN_REVIEW") throw new Error("Somente entradas em preparação podem ser confirmadas.");
+  const protectedFields = new Set(Array.isArray(entry.manuallyConfirmedFields) ? entry.manuallyConfirmedFields.map(String) : []);
+  for (const field of AUTO_EDITABLE_FIELDS) protectedFields.add(field);
+  return prisma.editorialCatalogEntry.update({ where: { id: entryId }, data: {
+    trustLevel: "ADMIN_CONFIRMED", manuallyConfirmedFields: [...protectedFields],
+  } });
 }
 
 export async function syncCatalogSource(
@@ -120,7 +131,13 @@ export async function syncCatalogSource(
           data: {
             catalogSourceId: sourceId, catalogSyncRunId: runId!, externalId: record.externalId,
             version: (previous?.version ?? 0) + 1, payloadHash, rawPayload: json(record.raw),
-            normalizedPayload: json({ ...record, raw: undefined }), normalizedIdentity: normalizedIdentity(record),
+            normalizedPayload: json({
+              record: { ...record, raw: undefined },
+              audit: {
+                sourceId, providerType: source.providerType, sourceTrustLevel: source.trustLevel,
+                evidence: { externalId: record.externalId, institution: record.institution },
+              },
+            }), normalizedIdentity: normalizedIdentity(record),
             supersedesId: previous?.id,
           },
         });

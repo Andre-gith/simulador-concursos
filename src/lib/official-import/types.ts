@@ -1,10 +1,16 @@
-import type { DocumentType } from "@prisma/client";
+import type { DocumentType } from "@/generated/prisma/client";
+
+export type ClassificationSignal = {
+  source: "TITLE" | "URL";
+  keyword: string;
+};
 
 export type DiscoveredDocument = {
   url: string;
   title: string;
   documentType: DocumentType;
   confidence: "HIGH" | "MEDIUM" | "LOW";
+  classificationSignals: ClassificationSignal[];
   selected?: boolean;
 };
 

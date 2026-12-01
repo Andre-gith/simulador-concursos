@@ -1,7 +1,6 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 
-export const adminCandidatePreviewSelect =
-  Prisma.validator<Prisma.ConcursoSelect>()({
+export const adminCandidatePreviewSelect = {
     id: true,
     orgao: true,
     cargo: true,
@@ -35,4 +34,4 @@ export const adminCandidatePreviewSelect =
         },
       },
     },
-  });
+} satisfies Prisma.ConcursoSelect;

@@ -1,7 +1,8 @@
+import { createPrismaClient } from "../src/lib/prisma";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "../src/generated/prisma/client";
 
 import {
   examImportSchema,
@@ -409,7 +410,7 @@ async function main() {
   const execution = await executeExamImport(validation.data, {
     dryRun,
     async persist(document) {
-      const prisma = new PrismaClient();
+      const prisma = createPrismaClient();
       try {
         return await importDocument(prisma, document);
       } finally {

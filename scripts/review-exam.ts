@@ -1,3 +1,4 @@
+import { createPrismaClient } from "../src/lib/prisma";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -8,7 +9,7 @@ import {
   Prisma,
   PrismaClient,
   PublicationStatus,
-} from "@prisma/client";
+} from "../src/generated/prisma/client";
 
 import {
   examImportSchema,
@@ -375,7 +376,7 @@ async function main() {
     );
   }
 
-  const prisma = new PrismaClient();
+  const prisma = createPrismaClient();
   try {
     const contest = await prisma.concurso.findUnique({
       where: { id: config.contestId },

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { enforceRateLimit } from "../../../lib/rate-limit";
+import { getBillingAccess } from "@/lib/billing";
 
 const startAttemptSchema = z
   .object({
@@ -34,6 +35,9 @@ export async function POST(request: Request) {
     if (!session?.user.id) {
       return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
     }
+    const billing = await getBillingAccess(prisma, session.user.id);
+    if (!billing.allowed) return NextResponse.json({ error: "Seu período gratuito terminou. Escolha um plano para continuar usando os simulados.", code: "SUBSCRIPTION_REQUIRED" }, { status: 402 });
+
 
     // rate limit por usuário autenticado: 5 tentativas por 300 segundos
     const limited = await enforceRateLimit(`attempt:start:${session.user.id}`, 5, 300);

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { Prisma, PublicationStatus, type PrismaClient } from "@prisma/client";
+import { Prisma, PublicationStatus, type PrismaClient } from "@/generated/prisma/client";
 import { examImportSchema } from "@/lib/examImportSchema";
 
 export type ReviewImportResult = {

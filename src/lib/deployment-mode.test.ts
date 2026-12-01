@@ -143,7 +143,7 @@ describe("Blueprint e superfície demo", () => {
 
   it("imagem demo é standalone, não root e instala somente runtime no estágio final", () => {
     const dockerfile = readFileSync(resolve("Dockerfile.demo"), "utf8");
-    expect(dockerfile).toContain("FROM node:20-bookworm-slim");
+    expect(dockerfile).toContain("FROM node:22-bookworm-slim");
     expect(dockerfile).toContain("/app/.next/standalone");
     expect(dockerfile).toContain("npm ci --omit=dev");
     expect(dockerfile).toContain("USER nextjs");
@@ -201,7 +201,7 @@ describe("Blueprint e superfície lite", () => {
   });
 
   it("preserva Prisma e standalone na imagem Lite sem incluir Worker", () => {
-    expect(dockerfile).toContain("FROM node:20-bookworm-slim");
+    expect(dockerfile).toContain("FROM node:22-bookworm-slim");
     expect(dockerfile).toContain("npx prisma generate && npm run build");
     expect(dockerfile).toContain("/app/.next/standalone");
     expect(dockerfile).toContain("/app/prisma");

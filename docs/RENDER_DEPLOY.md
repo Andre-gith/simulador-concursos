@@ -51,7 +51,7 @@ APP_VERSION
 
 ## Ordem controlada e migrations
 
-O Prisma CLI 6.19.3 é uma dependência de runtime da imagem do Worker. O Worker pago suporta:
+O Prisma CLI 7.10.1 é uma dependência de runtime da imagem do Worker. O Worker pago suporta:
 
 ```text
 preDeployCommand: npx prisma migrate deploy

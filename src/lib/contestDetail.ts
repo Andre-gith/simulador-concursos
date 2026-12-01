@@ -1,7 +1,6 @@
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 
-export const publicContestDetailSelect =
-  Prisma.validator<Prisma.ConcursoSelect>()({
+export const publicContestDetailSelect = {
     id: true,
     orgao: true,
     cargo: true,
@@ -31,7 +30,7 @@ export const publicContestDetailSelect =
         block: { select: { id: true, name: true, order: true } },
       },
     },
-  });
+} satisfies Prisma.ConcursoSelect;
 
 export function isContestAvailable(input: {
   status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";

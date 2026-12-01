@@ -58,7 +58,7 @@ describe("Render Blueprint", () => {
   it("executa migration somente no pre-deploy do Worker com CLI disponível", () => {
     expect(blueprint.match(/preDeployCommand:/g)).toHaveLength(1);
     expect(blueprint).toContain("preDeployCommand: npx prisma migrate deploy");
-    expect(packageJson.dependencies?.prisma).toBe("6.19.3");
+    expect(packageJson.dependencies?.prisma).toContain("7.10.1");
     expect(blueprint).not.toMatch(/prisma (db push|migrate reset)/);
   });
 

@@ -1,11 +1,12 @@
+import { createPrismaClient } from "../src/lib/prisma";
 import {
   EducationLevel,
   Prisma,
   PrismaClient,
   PublicationStatus,
-} from "@prisma/client";
+} from "../src/generated/prisma/client";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 type CatalogSeed = {
   catalogKey: string;

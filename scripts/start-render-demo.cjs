@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { spawn, spawnSync } = require("node:child_process");
 const { resolve } = require("node:path");
 

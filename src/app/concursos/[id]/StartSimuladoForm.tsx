@@ -18,6 +18,7 @@ type StartSimuladoFormProps = {
 type StartAttemptResponse = {
   attemptId?: string;
   error?: string;
+  code?: string;
 };
 
 export default function StartSimuladoForm({
@@ -109,6 +110,10 @@ export default function StartSimuladoForm({
 
       const data = (await response.json()) as StartAttemptResponse;
 
+      if (response.status === 402 && data.code === "SUBSCRIPTION_REQUIRED") {
+        router.push("/assinatura?required=1");
+        return;
+      }
       if (!response.ok || !data.attemptId) {
         throw new Error(
           data.error ?? "Não foi possível iniciar o simulado.",

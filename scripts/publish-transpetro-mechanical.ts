@@ -1,3 +1,4 @@
+import { createPrismaClient } from "../src/lib/prisma";
 import { readFile } from "node:fs/promises";
 
 import {
@@ -5,7 +6,7 @@ import {
   Prisma,
   PrismaClient,
   PublicationStatus,
-} from "@prisma/client";
+} from "../src/generated/prisma/client";
 
 import { examImportSchema } from "../src/lib/examImportSchema";
 import {
@@ -13,7 +14,7 @@ import {
   validateQuestionForPublication,
 } from "../src/lib/publication";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 const specialty = "Manutenção | Mecânica";
 const paperCode = "PROVA-9-MANUTENCAO-MECANICA";
 

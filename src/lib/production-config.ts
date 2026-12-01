@@ -6,6 +6,12 @@ export function validateProductionConfig(env: NodeJS.ProcessEnv = process.env): 
   const mode = env.DEPLOYMENT_MODE;
   if (production && !["full", "demo", "lite"].includes(mode ?? "")) issues.push({ severity: "error", key: "DEPLOYMENT_MODE", message: "Defina explicitamente DEPLOYMENT_MODE=full, demo ou lite." });
   for (const key of ["DATABASE_URL", "AUTH_SECRET", "AUTH_URL", "NEXT_PUBLIC_APP_URL"]) requireKey(key);
+  if (production && mode === "full") for (const key of ["RESEND_API_KEY", "EMAIL_FROM", "MERCADOPAGO_ACCESS_TOKEN", "MERCADOPAGO_WEBHOOK_SECRET", "BILLING_MONTHLY_PRICE_CENTS", "BILLING_ANNUAL_PRICE_CENTS"]) requireKey(key);
+  for (const key of ["BILLING_MONTHLY_PRICE_CENTS", "BILLING_ANNUAL_PRICE_CENTS"]) {
+    if (present(env, key) && (!/^\d+$/.test(env[key]!) || Number(env[key]) < 100)) {
+      issues.push({ severity: production ? "error" : "warning", key, message: `${key} deve ser um valor em centavos maior ou igual a 100.` });
+    }
+  }
   if (mode === "full") for (const key of ["MONITOR_CRON_SECRET", "CATALOG_SYNC_SECRET", "REDIS_URL", "QUEUE_PREFIX"]) requireKey(key);
   if (production && (mode === "full" || mode === "lite") && env.STORAGE_PROVIDER !== "s3") issues.push({ severity: "error", key: "STORAGE_PROVIDER", message: "Produção full e lite exigem storage privado persistente S3-compatible." });
   if (env.STORAGE_PROVIDER === "s3" && (mode === "full" || mode === "lite")) for (const key of ["STORAGE_BUCKET", "STORAGE_REGION", "STORAGE_ACCESS_KEY_ID", "STORAGE_SECRET_ACCESS_KEY"]) requireKey(key);

@@ -21,6 +21,7 @@ export default function RegisterForm() {
         Salve tentativas e acompanhe sua evolução em cada prova.
       </p>
 
+      <p className="mt-2 text-sm font-semibold text-emerald-800">Comece com 3 dias gratuitos. Depois, escolha uma assinatura para continuar.</p>
       <form
         className="mt-7 space-y-5"
         onSubmit={async (event) => {

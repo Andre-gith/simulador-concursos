@@ -7,7 +7,7 @@ import {
   Prisma,
   PublicationStatus,
   type EducationLevel,
-} from "@prisma/client";
+} from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
